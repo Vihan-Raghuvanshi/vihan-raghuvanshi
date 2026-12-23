@@ -1,0 +1,1 @@
+const n=document.documentElement,c=getComputedStyle(n),o=e=>c.getPropertyValue(e).trim(),t=e=>parseInt(o(e).slice(1),16),a={name:n.dataset.look,paper:t("--paper"),ink:t("--ink"),main:t("--main"),accent:t("--accent"),font:o("--font")};export{a as look};

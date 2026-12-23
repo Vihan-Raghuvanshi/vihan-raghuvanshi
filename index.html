@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en" data-look="glazed" data-resume="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vihan Raghuvanshi, operator who ships AI</title>
+<meta name="description" content="I find the broken process. Then I build the AI that fixes it. Ride the Uptown train through my work, stop by stop.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#F3ECDD">
+<link rel="canonical" href="https://vihan-raghuvanshi.github.io/vihan-raghuvanshi/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vihan-raghuvanshi.github.io/vihan-raghuvanshi/">
+<meta property="og:title" content="Vihan Raghuvanshi, operator who ships AI">
+<meta property="og:description" content="I find the broken process. Then I build the AI that fixes it. Ride the Uptown train through my work, stop by stop.">
+<meta property="og:image" content="https://vihan-raghuvanshi.github.io/vihan-raghuvanshi/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The top of the Empire State Building at blue hour, with the words: Vihan Raghuvanshi. I find the broken process. Then I build the AI that fixes it.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vihan Raghuvanshi, operator who ships AI">
+<meta name="twitter:description" content="I find the broken process. Then I build the AI that fixes it. Ride the Uptown train through my work, stop by stop.">
+<meta name="twitter:image" content="https://vihan-raghuvanshi.github.io/vihan-raghuvanshi/img/share.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Vihan Raghuvanshi","jobTitle":"Strategy & technology operations","sameAs":["https://www.linkedin.com/in/vihan-raghuvanshi"]}</script>
+<script>document.documentElement.dataset.look = ['glazed','deco','transit'].find(l => l === new URLSearchParams(location.search).get('look')) || 'glazed';</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="stylesheet" href="css/looks.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/tower.css">
+<link rel="stylesheet" href="css/express.css">
+<script>
+// "trip" = the scenic route runs. Without it the express is the page: no script, no WebGL2, and js/express.js takes it
+// away again when something breaks or the pictures stop arriving (js/express.js).
+(function (h) {
+  try { var gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return; var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } catch (e) { return; }
+  h.classList.add('trip');
+  if (location.hash === '#express') h.classList.add('x-open');
+})(document.documentElement);
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<link rel="modulepreload" href="vendor/three.module.js">
+<link rel="modulepreload" href="vendor/three.core.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/core/trip.js">
+<link rel="modulepreload" href="js/core/scroll.js">
+<link rel="modulepreload" href="js/core/kit.js">
+<link rel="modulepreload" href="js/core/look.js">
+<link rel="modulepreload" href="js/core/loader.js">
+<link rel="modulepreload" href="js/core/text.js">
+<link rel="modulepreload" href="js/core/header.js">
+<link rel="modulepreload" href="js/calm.js">
+<link rel="modulepreload" href="js/data/poses.js">
+<link rel="modulepreload" href="js/core/ahead.js">
+<link rel="modulepreload" href="js/express.js">
+<link rel="modulepreload" href="js/scenes/tower.js">
+<link rel="modulepreload" href="js/world/city.js">
+<link rel="modulepreload" href="js/world/facade.js">
+<link rel="modulepreload" href="js/scenes/street.js">
+<link rel="modulepreload" href="js/scenes/stairs.js">
+<link rel="modulepreload" href="js/world/car.js">
+<link rel="modulepreload" href="js/world/trainside.js">
+<script type="module" src="js/express.js" onerror="document.documentElement.classList.remove('trip', 'x-open')"></script>
+<script type="module" src="js/main.js" onerror="window.TRIP_FAILED = 1; window.dispatchEvent(new CustomEvent('trip-failed', { detail: 'main.js' }))"></script>
+</head>
+<body>
+<a class="skip" href="#express">Skip to the express view</a>
+<header id="top" data-tone="ink"><span>Vihan Raghuvanshi</span><a href="#express">In a hurry? Take the express</a></header>
+<div id="track"></div>
+<div id="stage">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="text">
+    <section data-scene="tower">
+      <div class="tower-words">
+        <div class="say">
+          <h1 class="headline">I find the broken process. Then I build the AI that fixes it.</h1>
+          <p class="ride">Scroll to ride down</p>
+        </div>
+      </div>
+      <div class="floor" aria-hidden="true"><i></i><b>1</b><span class="floor-tag">floor</span></div>
+    </section>
+    <section data-scene="street">
+      <div class="st st-who">
+        <img src="img/street/vihan-circle.webp" alt="Vihan Raghuvanshi" width="132" height="132">
+        <p><span class="st-role">Operator who ships AI</span><span class="st-sub">Strategy and operations, New York</span></p>
+      </div>
+      <div class="st st-nums">
+        <p><b>14</b><span>apps shipped in 10 weeks</span></p>
+        <p><b>~$10M</b><span>in impact so far</span></p>
+        <p><b>35+</b><span>people hired and trained</span></p>
+      </div>
+      <div class="st st-mirror" aria-hidden="true">
+        <p><b>14</b></p>
+        <p><b>~$10M</b></p>
+        <p><b>35+</b></p>
+      </div>
+      <div class="st st-how">
+        <h2>How I work</h2>
+        <ol>
+          <li>Earn context before you earn credit.</li>
+          <li>Find the pain people feel every single day.</li>
+          <li>Solve one problem fast and visibly.</li>
+          <li>Let results build the trust.</li>
+        </ol>
+      </div>
+    </section>
+    <section data-scene="map"></section>
+    <section data-scene="stairs"><p class="down-sr">Subway entrance. Uptown train, Wall St to 59 St. My work, stop by stop.</p></section>
+    <section data-scene="train"><p class="down-sr">The Uptown train arrives and opens its doors. Service notice: This train makes 7 stops. One for each job, newest first.</p></section>
+    <section data-scene="wallst"></section>
+    <section data-scene="unionsq"></section>
+    <section data-scene="st23"></section>
+    <section data-scene="st28"></section>
+    <section data-scene="st34"></section>
+    <section data-scene="timessq"></section>
+    <section data-scene="st50"></section>
+    <section data-scene="columbus"></section>
+    <section data-scene="out"><p class="down-sr">Up the stairs into daylight at Columbus Circle.</p></section>
+    <section data-scene="park"><div class="drive-words"><p>Central Park or the Hudson, most mornings.</p><p>I’m training for my first ultramarathon.</p></div></section>
+    <section data-scene="over"></section>
+    <section data-scene="story"></section>
+    <section data-scene="life"></section>
+    <section data-scene="end">
+      <div class="end-words">
+        <h2>Got a broken process?</h2>
+        <ul>
+          <li><a href="mailto:vihanraghuvanshi12@gmail.com">Email me</a><span class="end-address">vihanraghuvanshi12@gmail.com</span></li>
+          <li><a href="https://www.linkedin.com/in/vihan-raghuvanshi" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li class="end-resume"><a href="Vihan-Raghuvanshi-Resume.pdf">Resume (PDF)</a></li>
+        </ul>
+        <a class="end-credits" href="credits.html" target="_blank" rel="noopener">Credits</a>
+      </div>
+    </section>
+  </div>
+  <div id="veil"></div>
+</div>
+<div id="boot" aria-hidden="true"><div class="floor"><i></i><b>1</b><span class="floor-tag">floor</span></div></div>
+<main id="express" tabindex="-1">
+  <div class="x-page">
+    <div class="x-bar">
+      <button type="button" class="x-back">Back to the scenic route</button>
+      <button type="button" class="x-route" hidden>Take the scenic route</button>
+      <button type="button" class="x-calm" aria-pressed="false">Calm version</button>
+    </div>
+    <header class="x-head">
+      <img src="img/street/vihan-circle.webp" alt="" width="104" height="104">
+      <div>
+        <h1>Vihan Raghuvanshi</h1>
+        <p class="x-role">Operator who ships AI</p>
+        <p class="x-sub">Strategy and operations, New York</p>
+        <p class="x-line1">I find the broken process. Then I build the AI that fixes it.</p>
+      </div>
+    </header>
+    <ul class="x-proof">
+      <li><b>14</b> <span>apps shipped in 10 weeks</span></li>
+      <li><b>~$10M</b> <span>in impact so far</span></li>
+      <li><b>35+</b> <span>people hired and trained</span></li>
+    </ul>
+    <section class="x-how">
+      <h2>How I work</h2>
+      <ol>
+        <li>Earn context before you earn credit.</li>
+        <li>Find the pain people feel every single day.</li>
+        <li>Solve one problem fast and visibly.</li>
+        <li>Let results build the trust.</li>
+      </ol>
+    </section>
+    <section class="x-work">
+      <h2>My work, newest first</h2>
+      <ol class="x-line">
+        <li class="x-stop">
+          <div class="x-job">
+            <span class="x-logo"><img src="img/logos/rfg.webp" alt="" class="l-rfg" width="86" height="59"></span>
+            <p class="x-station">Wall St</p>
+            <h3>Royal Funding Group</h3>
+            <p class="x-title">Strategy &amp; technology operations</p>
+            <p class="x-meta">New York · Aug 2026 to now</p>
+          </div>
+          <ul class="x-bullets">
+            <li><p class="x-lead"><b>+18%</b> <span>operational efficiency</span></p><p class="x-did">My Claude agent checks a small business’s bank statements against 34 lenders’ rules. One handoff is gone, and a person still makes the call.</p></li>
+            <li><p class="x-lead"><b>14</b> <span>apps shipped in 10 weeks</span></p><p class="x-did">4 AI agents build, security-check and review each app, and I say when it ships. The whole tech team works this way now.</p></li>
+            <li><p class="x-lead"><b>~5M</b> <span>texts a week, automated</span></p><p class="x-did">I launched it for the sales team. My Claude agent drafts the replies and hands sensitive conversations to a person.</p></li>
+            <li><p class="x-lead"><b>3.6x</b> <span>jump in texting cost, caught</span></p><p class="x-did">That’s per closed deal. I proved it with CRM data, got leadership’s sign-off and built spend caps for every team and rep.</p></li>
+            <li><p class="x-lead"><span>Quick answers for leadership</span></p><p class="x-did">I put an AI agent inside the sales dashboards. Leadership asks about funding, pipeline or a rep, and it answers.</p></li>
+          </ul>
+        </li>
+        <li class="x-stop">
+          <div class="x-job">
+            <span class="x-logo"><img src="img/logos/rakuten.svg" alt="" class="l-rakuten" width="83" height="25"></span>
+            <p class="x-station">14 St-Union Sq</p>
+            <h3>Rakuten</h3>
+            <p class="x-title">Strategy &amp; operations consultant, MS internship</p>
+            <p class="x-meta">New York · Jun to Aug 2025</p>
+          </div>
+          <ul class="x-bullets">
+            <li><p class="x-lead"><b>−12%</b> <span>approval time</span></p><p class="x-did">I traced the slow approvals to a regulatory bottleneck.</p></li>
+            <li><p class="x-lead"><b>8+</b> <span>hours a week back for the team</span></p><p class="x-did">An n8n pipeline I built took over the intake.</p></li>
+            <li><p class="x-lead"><b>7</b> <span>business units, 1 market-entry playbook</span></p><p class="x-did">I wrote it, and finding the approval bottleneck was part of the work.</p></li>
+          </ul>
+        </li>
+        <li class="x-stop x-passes">
+          <div class="x-job">
+            <p class="x-station">23 St-Baruch College</p>
+            <h3>MS Business Analytics</h3>
+            <p class="x-meta">June 2026, 3.9 GPA</p>
+          </div>
+        </li>
+        <li class="x-stop">
+          <div class="x-job">
+            <span class="x-logo"><img src="img/logos/junk.svg" alt="" class="l-junk" width="120" height="40"></span>
+            <p class="x-station">28 St</p>
+            <h3>1-800-GOT-JUNK?</h3>
+            <p class="x-title">Growth operations analyst, contract</p>
+            <p class="x-meta">Toronto · Jun to Nov 2024</p>
+          </div>
+          <ul class="x-bullets">
+            <li><p class="x-lead"><b>2,000+</b> <span>customers in 3 new markets</span></p><p class="x-did">I built the entry plan from the data, and we took 20% regional share.</p></li>
+            <li><p class="x-lead"><b>−60%</b> <span>reporting time</span></p><p class="x-did">I replaced the manual reports with one live Tableau dashboard for 5 KPIs.</p></li>
+          </ul>
+        </li>
+        <li class="x-stop">
+          <div class="x-job">
+            <span class="x-logo"><img src="img/logos/telus.svg" alt="" class="l-telus" width="96" height="22"></span>
+            <p class="x-station">34 St-Penn Station</p>
+            <h3>TELUS</h3>
+            <p class="x-title">Business process analyst, MBA co-op</p>
+            <p class="x-meta">Toronto · May to Aug 2023</p>
+          </div>
+          <ul class="x-bullets">
+            <li><p class="x-lead"><b>$450K</b> <span>in savings, hiding in procurement</span></p><p class="x-did">I found it in Power BI. Sourcing got 15% more efficient too.</p></li>
+            <li><p class="x-lead"><b>−30%</b> <span>procurement approval time</span></p><p class="x-did">I mapped the stalled approvals and pulled out the bottleneck.</p></li>
+          </ul>
+        </li>
+        <li class="x-stop">
+          <div class="x-job">
+            <span class="x-logo"><img src="img/logos/pg.svg" alt="" class="l-pg" width="52" height="52"></span>
+            <p class="x-station">Times Sq-42 St</p>
+            <h3>Procter &amp; Gamble</h3>
+            <p class="x-title">Finance planning analyst, MBA co-op</p>
+            <p class="x-meta">Toronto · Sep to Dec 2022</p>
+          </div>
+          <ul class="x-bullets">
+            <li><p class="x-lead"><b>$1.3M</b> <span>of budget put to better use</span></p><p class="x-did">I built a forecast from 5 years of spend. It showed where the money should move.</p></li>
+            <li><p class="x-lead"><b>−40%</b> <span>monthly close time</span></p><p class="x-did">I automated the reports behind it, and forecasts got 6% more accurate.</p></li>
+          </ul>
+        </li>
+        <li class="x-stop">
+          <div class="x-job">
+            <span class="x-logo"><img src="img/logos/mccormick.svg" alt="" class="l-mccormick" width="110" height="24"></span>
+            <p class="x-station">50 St</p>
+            <h3>McCormick</h3>
+            <p class="x-title">Sales operations analyst, MBA co-op</p>
+            <p class="x-meta">Toronto · Jan to Apr 2022</p>
+          </div>
+          <ul class="x-bullets">
+            <li><p class="x-lead"><b>92%</b> <span>fill rates</span></p><p class="x-did">I sat down with customers every week and turned what they said into supply fixes.</p></li>
+            <li><p class="x-lead"><b><small>A part in</small> $8M</b> <span>of savings</span></p><p class="x-did">I drove supply fixes across the product lines.</p></li>
+          </ul>
+        </li>
+        <li class="x-stop">
+          <div class="x-job">
+            <span class="x-logo"><img src="img/logos/dyson.svg" alt="" class="l-dyson" width="72" height="27"></span>
+            <p class="x-station">59 St-Columbus Circle</p>
+            <h3>Dyson</h3>
+            <p class="x-title">Operations team lead, before that service &amp; marketing engineer</p>
+            <p class="x-meta">New Delhi · Aug 2018 to Jul 2021</p>
+          </div>
+          <ul class="x-bullets">
+            <li><p class="x-lead"><b>95%</b> <span>happy customers, up from 73%</span></p><p class="x-did">COVID hit and I led the move to online support, 10,000+ contacts a month.</p></li>
+            <li><p class="x-lead"><b>35+</b> <span>people hired and trained</span></p><p class="x-did">7 full-time and 30+ seasonal. I led a team of 6 along the way.</p></li>
+            <li><p class="x-lead"><b>−35%</b> <span>service vendor costs</span></p><p class="x-did">I fixed the inefficiencies driving them. I also earned the Being Dyson Award.</p></li>
+          </ul>
+        </li>
+      </ol>
+    </section>
+    <section class="x-row x-school">
+      <h2>Education</h2>
+      <ul>
+        <li><h3>MS in Business Analytics (STEM)</h3><p>Baruch College, Zicklin School of Business, New York, NY, Jun 2026, GPA 3.9</p><p>VP Operations, Data Science &amp; Analytics Club; Beta Gamma Sigma Honor Society</p></li>
+        <li><h3>MBA</h3><p>McMaster University, DeGroote School of Business, Ontario, Canada, May 2024, GPA 3.8</p><p>Merit Scholarship; Dean’s List; EMI Cornell Case Competition, 2022 Global Winner</p></li>
+        <li><h3>B.Tech, Mechanical &amp; Automation Engineering</h3><p>Indraprastha University, MAIT, Delhi, India, Jun 2018, GPA 3.8</p><p>Teaching Assistant; Thesis: Design and analysis of wick-cooled VCRS</p></li>
+      </ul>
+    </section>
+    <section class="x-row x-skills">
+      <h2>Skills</h2>
+      <dl>
+        <dt>BI &amp; Analytics</dt><dd>SQL, Power BI (DAX, data modeling), Tableau (dashboards), ARIS (process mining), Advanced Excel (VBA)</dd>
+        <dt>Automation &amp; Tooling</dt><dd>Claude Code (AI agents), n8n, Zapier, REST APIs, CRM (Quickbase, Attio), Lemlist, Notion, ERP systems</dd>
+        <dt>Strategy &amp; Operations</dt><dd>GTM strategy, RevOps, KPI design, Process improvement, Root-cause analysis, Team leadership &amp; hiring</dd>
+      </dl>
+    </section>
+    <section class="x-row x-certs">
+      <h2>Certifications</h2>
+      <ul>
+        <li>Google Data Analytics Professional Certificate</li>
+        <li>Tableau Desktop Specialist</li>
+        <li>Claude Professional (2X)</li>
+      </ul>
+    </section>
+    <footer class="x-row x-contact">
+      <h2>Got a broken process?</h2>
+      <ul>
+        <li><a href="mailto:vihanraghuvanshi12@gmail.com">Email me</a> <span>vihanraghuvanshi12@gmail.com</span></li>
+        <li><a href="https://www.linkedin.com/in/vihan-raghuvanshi">LinkedIn</a> <span>linkedin.com/in/vihan-raghuvanshi</span></li>
+        <li class="x-resume"><a href="Vihan-Raghuvanshi-Resume.pdf">Resume (PDF)</a></li>
+        <li class="x-credits"><a href="credits.html">Credits</a></li>
+      </ul>
+    </footer>
+  </div>
+</main>
+<div id="doors" aria-hidden="true"><i></i><i></i></div>
+</body>
+</html>
