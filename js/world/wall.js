@@ -1,12 +1,10 @@
-import*as e from"three";const v=3.47/84,y=-4.5,g=84,b=.013,f=3,M=24,N=`
+import*as t from"three";const v=3.47/84,q=-4.5,y=84,g=.013,f=3,F=24,W=`
 attribute vec2 aCell;                   // column in the whole wall (all sections), row from the floor
 attribute vec4 aRnd;
 uniform float uTile, uFlip, uAxis, uSpread, uJitter, uRadius, uCols, uShift, uLift, uMode;
 uniform vec4 uSpan;                     // x0, y0, x1, y1 in metres: the part of the wall in view, for the other ways of turning
 uniform vec2 uFrom;
-uniform vec4 uCalm2;                    // the small line under the sign: the second quiet place
 varying float vSec;                     // which section of the wall: 0 = the middle one
-uniform vec4 uRip, uCalm;               // a ripple: centre x, y, radius, strength (radians); and the words' rectangle, where it stays small
 uniform vec4 uStill, uStill2;           // x0, y0, x1, y1 in metres: these tiles stay as they are (under words)
 varying vec3 vW, vN, vT, vB;
 varying vec2 vQ;
@@ -49,31 +47,12 @@ void main() {
   float a = k * 3.14159265, turn = sin(a);
   float s = sin(a), co = cos(a);
   mat3 R = uAxis < .5 ? mat3(co, 0., -s, 0., 1., 0., s, 0., co) : mat3(1., 0., 0., 0., co, s, 0., -s, co);
-  // a ripple: a ring of tiles tips towards where it came from and swings back; it never shows its back
-  if (uRip.w > 0. && k == 0.) {
-    vec2 rd = c - uRip.xy;
-    float far = max(length(rd), 1e-3), ph = (far - uRip.z) / .4;
-    if (abs(ph) < 1.) {
-      float ring = cos(ph * 1.5707963);
-      float tip = uRip.w * ring * ring * (.82 + .36 * aRnd.w);
-      // quiet under the words, rising softly over six tiles around them
-      float off1 = length(max(max(uCalm.xy - c, c - uCalm.zw), 0.)), off2 = length(max(max(uCalm2.xy - c, c - uCalm2.zw), 0.));
-      tip *= mix(.07, 1., smoothstep(0., 6. * T, min(off1, off2)));
-      // still in the header's band at the top of the screen: tipped tiles there spoil the link's letters
-      vec4 on = projectionMatrix * viewMatrix * vec4(c, ${y.toFixed(2)}, 1.);
-      tip *= 1. - smoothstep(.45, .68, on.y / on.w);
-      vec2 n = vec2(-rd.y, rd.x) / far;          // tipping about the ring's own direction
-      float ct = cos(tip), st = sin(tip), it = 1. - ct;
-      R = mat3(ct + n.x * n.x * it, n.x * n.y * it, -n.y * st,  n.x * n.y * it, ct + n.y * n.y * it, n.x * st,  n.y * st, -n.x * st, ct);
-      turn = st;
-    }
-  }
   float open = smoothstep(0., .25, abs(turn));
-  vec3 p = position * vec3(vec2(T * mix(1.004, .965, open)), ${b.toFixed(4)});
+  vec3 p = position * vec3(vec2(T * mix(1.004, .965, open)), ${g.toFixed(4)});
   p = R * p;
-  p.z += abs(turn) * uLift * (.75 + .5 * aRnd.w) - ${(b/2).toFixed(4)};
+  p.z += abs(turn) * uLift * (.75 + .5 * aRnd.w) - ${(g/2).toFixed(4)};
   p.xy += c;
-  p.z += ${y.toFixed(2)};
+  p.z += ${q.toFixed(2)};
   float face = normal.z > .5 ? 0. : normal.z < -.5 ? 1. : 2.;
   vN = R * normal;
   // the tile's own right and up, as the front shows them
@@ -89,22 +68,48 @@ void main() {
   vRnd = aRnd;
   vW = p;
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
-}`,Q=`
+}`,N=`
 precision highp float;
 uniform sampler2D uA, uAn, uB, uBn, uGrain;
 uniform float uHasAn, uHasBn, uCols, uRow0, uRowsPic, uShift, uLamp, uQuietAmt, uTile, uBond, uEnds;
 uniform vec4 uNum;                      // number rectangle: column, row (from floor), columns, rows
 uniform vec4 uQuiet;                    // x0, y0, x1, y1 in metres: joints and glare fade under the words
 uniform vec3 uWhite;
-uniform float uOnce, uSheen;
+uniform float uOnce, uSheen, uFoot;
 uniform vec2 uClean;                    // the rows between the two bands
+// small phones (data/stops.js screenLayout): the sign and the upper band are taken from the same picture and drawn elsewhere
+uniform float uSlim, uWrap;
+uniform vec4 uSignSrc, uSignDst;        // column, row, columns, rows: in the picture, on the wall
+uniform vec2 uBandSrc, uBandDst;        // row, rows
 varying float vSec;
 varying vec3 vW, vN, vT, vB;
 varying vec2 vQ;
 varying vec4 vCell, vRnd;
 varying float vSide;
 
+vec4 pic(sampler2D base, vec2 cell) {
+  vec2 u = vec2(cell.x / uCols, (cell.y - uRow0) / uRowsPic);
+  return texture2D(base, u) * step(0., u.y) * step(u.y, 1.);
+}
+vec4 slim(sampler2D base, sampler2D num, float has, vec2 cell) {
+  float x = cell.x + vSec * uCols;      // counted from the middle section, also left and right of it
+  vec4 c = vec4(0.);
+  if (cell.y >= uBandDst.x && cell.y < uBandDst.x + uBandDst.y) {
+    float k = uBandSrc.y / uBandDst.y;
+    c = pic(base, vec2(mod(x * k, uCols), uBandSrc.x + (cell.y - uBandDst.x) * k));
+  }
+  if (uOnce < .5) x = mod(x + uWrap, uCols) - uWrap;
+  vec2 s = (vec2(x, cell.y) - uSignDst.xy) / uSignDst.zw;
+  if (s.x >= 0. && s.x <= 1. && s.y >= 0. && s.y <= 1.) c = pic(base, uSignSrc.xy + s * uSignSrc.zw);
+  if (has > .5) {
+    vec2 w = (vec2(x, cell.y) - uNum.xy) / uNum.zw;
+    vec4 d = texture2D(num, w) * step(0., w.x) * step(w.x, 1.) * step(0., w.y) * step(w.y, 1.);
+    c = d + c * (1. - d.a);
+  }
+  return c;
+}
 vec4 laid(sampler2D base, sampler2D num, float has, vec2 cell) {
+  if (uSlim > .5) return slim(base, num, has, cell);
   // cell = position in tiles inside the section (columns, rows from the floor)
   if (uEnds > .5 && vSec > .5) { cell.x = mod(cell.x, 4.); has = 0.; }      // the last wall ends (scenes/out.js): past its own section only bands and plain tiles
   vec2 u = vec2(cell.x / uCols, (cell.y - uRow0) / uRowsPic);
@@ -137,7 +142,8 @@ void main() {
   }
   vec2 cell = vCell.xy + .5 + vQ * .5;
   vec4 m = face > .5 ? laid(uB, uBn, uHasBn, cell) : laid(uA, uAn, uHasAn, cell);
-  if (uOnce > .5 && abs(vSec) > .5 && cell.y > uClean.x && cell.y < uClean.y) m = vec4(0.);   // no second sign or logo
+  if (uSlim < .5 && uOnce > .5 && abs(vSec) > .5 && cell.y > uClean.x && cell.y < uClean.y) m = vec4(0.);   // no second sign or logo
+  if (cell.y < uFoot) m = vec4(0.);                  // plain tiles down to the floor (phones)
   float quiet = rect(vW.xy, uQuiet, uTile * 5.) * uQuietAmt;
   vec2 id = vCell.xy + floor((vW.x - uShift) / (uCols * uTile) + .5) * vec2(17.3, 0.);
   // 2:1 tiles in running bond: two squares of the grid make one tile, every other row shifted by one
@@ -197,4 +203,4 @@ void main() {
   }
   col += (hash(gl_FragCoord.xy) - .5) / 255.;
   gl_FragColor = vec4(col, 1.);
-}`;function W({grain:z}){const i=new e.DataTexture(new Uint8Array(4),1,1);i.needsUpdate=!0;const t={uCalm2:{value:new e.Vector4},uOnce:{value:1},uSheen:{value:1},uClean:{value:new e.Vector2(19.2,55.8)},uTile:{value:v},uFlip:{value:0},uAxis:{value:0},uSpread:{value:2.5},uJitter:{value:.2},uRadius:{value:3},uRip:{value:new e.Vector4(0,0,0,0)},uCalm:{value:new e.Vector4(9,9,8,8)},uCols:{value:84},uShift:{value:0},uLift:{value:.032},uFrom:{value:new e.Vector2},uStill:{value:new e.Vector4(9,9,8,8)},uStill2:{value:new e.Vector4(9,9,8,8)},uQuiet:{value:new e.Vector4(9,9,8,8)},uQuietAmt:{value:0},uA:{value:i},uAn:{value:i},uB:{value:i},uBn:{value:i},uHasAn:{value:0},uHasBn:{value:0},uGrain:{value:z},uRow0:{value:12},uRowsPic:{value:52},uNum:{value:new e.Vector4(6,19,36,29)},uMode:{value:0},uBond:{value:0},uEnds:{value:0},uSpan:{value:new e.Vector4(-2,0,2,3)},uLamp:{value:0},uWhite:{value:new e.Vector3(.905,.893,.852)}},d=new e.ShaderMaterial({uniforms:t,vertexShader:N,fragmentShader:Q}),r=new e.Group,h=new e.MeshBasicMaterial({color:9406844,depthFunc:e.AlwaysDepth}),s=new e.Mesh(new e.PlaneGeometry(40,g*v),h);s.position.set(0,g*v/2,y-b-.002),r.add(s);let o=null;const m=()=>t.uFlip.value===0&&t.uRip.value.w===0,A=a=>{a.depthFunc=m()?e.AlwaysDepth:e.LessEqualDepth};s.renderOrder=-20;function B(a,n,k){if(t.uRow0.value=n,t.uRowsPic.value=k,o&&t.uCols.value===a)return;t.uCols.value=a,t.uClean.value.set(...a<60?[8.2,72.8]:[19.2,55.8]),o&&(r.remove(o),o.geometry.dispose());const S=new e.BoxGeometry(1,1,1),u=new e.InstancedBufferGeometry;u.index=S.index;for(const l of["position","normal","uv"])u.setAttribute(l,S.attributes[l]);const C=a<60?f+2:f,p=a*C,T=(C-f)/2*a,c=p*g,x=new Float32Array(c*2),R=new Float32Array(c*4);let q=12345;const F=()=>(q=q*16807%2147483647)/2147483647;for(let l=0;l<c;l++){x[2*l]=l%p-T,x[2*l+1]=Math.floor(l/p);for(let w=0;w<4;w++)R[4*l+w]=F()}u.setAttribute("aCell",new e.InstancedBufferAttribute(x,2)),u.setAttribute("aRnd",new e.InstancedBufferAttribute(R,4)),u.instanceCount=c,o=new e.Mesh(u,d),o.frustumCulled=!1,o.renderOrder=-10,o.onBeforeRender=()=>{A(d),u.setDrawRange(m()?M:0,m()?6:1/0)},r.add(o)}return{group:r,u:t,layout:B,states(a,n){t.uA.value=a.base,t.uAn.value=a.num||i,t.uHasAn.value=a.num?1:0,t.uB.value=n.base,t.uBn.value=n.num||i,t.uHasBn.value=n.num?1:0},rest(a){h.color.setHex(a?14605264:9406844)},slide(a){const n=t.uCols.value*v;t.uShift.value=a-Math.round(a/n)*n},dispose(){o?.geometry.dispose(),s.geometry.dispose(),d.dispose(),h.dispose(),i.dispose(),o=null,r.clear()}}}export{g as ROWS,v as TILE,y as WALL_Z,W as createWall};
+}`;function M({grain:z}){const u=new t.DataTexture(new Uint8Array(4),1,1);u.needsUpdate=!0;const a={uFoot:{value:0},uOnce:{value:1},uSheen:{value:1},uClean:{value:new t.Vector2(19.2,55.8)},uTile:{value:v},uFlip:{value:0},uAxis:{value:0},uSpread:{value:2.5},uJitter:{value:.2},uRadius:{value:3},uCols:{value:84},uShift:{value:0},uLift:{value:.032},uFrom:{value:new t.Vector2},uStill:{value:new t.Vector4(9,9,8,8)},uStill2:{value:new t.Vector4(9,9,8,8)},uQuiet:{value:new t.Vector4(9,9,8,8)},uQuietAmt:{value:0},uA:{value:u},uAn:{value:u},uB:{value:u},uBn:{value:u},uHasAn:{value:0},uHasBn:{value:0},uGrain:{value:z},uRow0:{value:12},uRowsPic:{value:52},uNum:{value:new t.Vector4(6,19,36,29)},uSlim:{value:0},uWrap:{value:0},uSignSrc:{value:new t.Vector4},uSignDst:{value:new t.Vector4(0,0,1,1)},uBandSrc:{value:new t.Vector2},uBandDst:{value:new t.Vector2(0,1)},uMode:{value:0},uBond:{value:0},uEnds:{value:0},uSpan:{value:new t.Vector4(-2,0,2,3)},uLamp:{value:0},uWhite:{value:new t.Vector3(.905,.893,.852)}},d=new t.ShaderMaterial({uniforms:a,vertexShader:W,fragmentShader:N}),s=new t.Group,m=new t.MeshBasicMaterial({color:9406844,depthFunc:t.AlwaysDepth}),r=new t.Mesh(new t.PlaneGeometry(40,y*v),m);r.position.set(0,y*v/2,q-g-.002),s.add(r);let l=null;const h=()=>a.uFlip.value===0,R=e=>{e.depthFunc=h()?t.AlwaysDepth:t.LessEqualDepth};r.renderOrder=-20;function A(e,n,D){if(a.uRow0.value=n,a.uRowsPic.value=D,l&&a.uCols.value===e)return;a.uCols.value=e,a.uClean.value.set(...e<60?[8.2,72.8]:[19.2,55.8]),l&&(s.remove(l),l.geometry.dispose());const S=new t.BoxGeometry(1,1,1),i=new t.InstancedBufferGeometry;i.index=S.index;for(const o of["position","normal","uv"])i.setAttribute(o,S.attributes[o]);const b=e<60?f+2:f,p=e*b,k=(b-f)/2*e,c=p*y,w=new Float32Array(c*2),C=new Float32Array(c*4);let B=12345;const T=()=>(B=B*16807%2147483647)/2147483647;for(let o=0;o<c;o++){w[2*o]=o%p-k,w[2*o+1]=Math.floor(o/p);for(let x=0;x<4;x++)C[4*o+x]=T()}i.setAttribute("aCell",new t.InstancedBufferAttribute(w,2)),i.setAttribute("aRnd",new t.InstancedBufferAttribute(C,4)),i.instanceCount=c,l=new t.Mesh(i,d),l.frustumCulled=!1,l.renderOrder=-10,l.onBeforeRender=()=>{R(d),i.setDrawRange(h()?F:0,h()?6:1/0)},s.add(l)}return{group:s,u:a,layout:A,arrange(e){a.uNum.value.set(...e.num),a.uSlim.value=e.slim?1:0,e.slim&&(a.uSignSrc.value.set(...e.slim.src),a.uSignDst.value.set(...e.slim.sign),a.uBandSrc.value.set(...e.slim.bandSrc),a.uBandDst.value.set(...e.slim.bandDst),a.uWrap.value=e.slim.wrap)},states(e,n){a.uA.value=e.base,a.uAn.value=e.num||u,a.uHasAn.value=e.num?1:0,a.uB.value=n.base,a.uBn.value=n.num||u,a.uHasBn.value=n.num?1:0},rest(e){m.color.setHex(e?14605264:9406844)},slide(e){const n=a.uCols.value*v;a.uShift.value=e-Math.round(e/n)*n},dispose(){l?.geometry.dispose(),r.geometry.dispose(),d.dispose(),m.dispose(),u.dispose(),l=null,s.clear()}}}export{y as ROWS,v as TILE,q as WALL_Z,M as createWall};

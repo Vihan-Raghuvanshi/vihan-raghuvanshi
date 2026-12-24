@@ -1,42 +1,32 @@
-import{ease as Y,seg as k,mix as Fe,clamp as A,photo as Ve,plane as Re}from"../core/kit.js";import{CAM as O,D as Ee,flight as Oe,basis as we,projector as Ue,earthHandles as ke,createEarth as De,createStroke as ge,createDots as qe,createOverlay as Te,phoneLike as Ce}from"../world/earth.js";import{crownTextures as Se,createCrown as We,carpetBox as Le}from"../world/crown.js";import re from"../data/routes.js";import He from"../data/places.js";const ee=[[1,1.42,1.78,.52],[2,1.74,2,.45],[6,1.98,2.18,0],[4,2.16,2.34,.5],[5,2.32,2.56,.2]],w={f:1765,w:2353,h:1568,cx:1790,cy:855},j=[1200,354],$e="varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0., 1.); }",Ae=`
-uniform vec2 uView; uniform vec3 uCam; varying vec2 vU;
-void main() {
-  vec2 px = vec2(vU.x * uView.x, (1. - vU.y) * uView.y);
-  vec3 v = vec3((px.x - uCam.y) / uCam.x, -(px.y - uCam.z) / uCam.x, -1.);
-  float p = 14. * ${Ee};
-  vec3 d = normalize(vec3(v.x, v.y * cos(p) - v.z * sin(p), v.y * sin(p) + v.z * cos(p)));
-  float h = clamp(d.y, 0., 1.);
-  vec3 c = mix(vec3(.800,.874,.950), vec3(.545,.718,.945), smoothstep(.02, .42, h));
-  c = mix(c, vec3(.385,.588,.892), smoothstep(.42, .95, h));
-  float sun = pow(max(dot(d, normalize(vec3(.8,.42,-.45))), 0.), 4.);
-  c += vec3(.14,.09,.02) * sun;
-  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453) - .5) / 255.;
-  gl_FragColor = vec4(c * 1.05, 1.);
-}`,je=`
-uniform sampler2D map, uDepth;
-uniform vec2 uView; uniform vec3 uCam, uR, uU, uF, uPR, uPU, uPF;
-uniform float uDrift, uRise, uZoom, uEdge, uWipe, uCloud;
+import*as a from"three";import{ease as x,seg as M,mix as h,clamp as A}from"../core/kit.js";import{STORY as I,UP as K,D as o,R as Y,flight as J,basis as $,earthHandles as N,createEarth as Q}from"../world/earth.js";import{PICS as P,windowOf as X}from"../world/park.js";const e={lat:40.765964,lon:-73.983956,h:334.3,head:50.34,pitch:-14.89,f:2466.3,roll:-.75,cx:1280,cy:1001},R=Y*o,Z=.04,z=.13,ee=.7,te="varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0., 1.); }",oe=`
+uniform sampler2D map;
+uniform vec2 uView, uSize, uRoll, uPRoll;
+uniform vec3 uCam, uPos, uR, uU, uF, uPR, uPU, uPF;
+uniform float uHouses, uPark, uPh;
 varying vec2 vU;
+// how far a point lies on the inner side of an edge (pixels)
+float side(vec2 p, vec2 a, vec2 b) { vec2 t = normalize(b - a); return t.x * (p.y - a.y) - t.y * (p.x - a.x); }
 void main() {
   vec2 px = vec2(vU.x * uView.x, (1. - vU.y) * uView.y);
-  vec2 sc = vec2(px.x - uCam.y, uCam.z - px.y) / uCam.x;
-  vec3 d = uR * sc.x + uU * sc.y + uF;
-  float z = dot(d, uPF);
-  vec2 size = vec2(${O.w}., ${O.ph}.), mid = size * .5, foe = vec2(${j[0]}., ${j[1]}.);
-  vec2 p = mid + ${O.f} * vec2(dot(d, uPR), -dot(d, uPU)) / max(z, .05);
-  // drifting forward with depth: near things grow faster than far ones
-  vec2 q = p;
-  for (int i = 0; i < 3; i++) {
-    float near = texture2D(uDepth, vec2(q.x / size.x, 1. - q.y / size.y)).r;
-    q = foe + (p - foe) / ((1. + uDrift * near) * uZoom);
-    q.y += uRise * near;
-  }
-  // the clouds move a little
-  q.x += uCloud * (1. - smoothstep(230., 318., q.y));
-  vec3 c = texture2D(map, vec2(q.x / size.x, 1. - q.y / size.y)).rgb;
-  float a = smoothstep(uWipe + uView.y * .09, uWipe - uView.y * .09, px.y);
-  // once we turn down, the lower edge of the photo melts into the ground that comes into view
-  float e = smoothstep(size.y - 4., size.y - 115., p.y) * smoothstep(0., 110., p.x) * smoothstep(size.x, size.x - 110., p.x);
-  a *= mix(1., e, uEdge) * step(.05, z);
-  gl_FragColor = vec4(c * a, a);
-}`,Be={transparent:!0,depthTest:!1,depthWrite:!1,blending:5,blendSrc:201,blendDst:205};function _e(z,R){let f=z.px;if(z.name==="High Line"&&(f=f.filter((n,t)=>z.ll[t][0]<40.7522)),f=f.filter(Boolean),f.length<3)return f;const v=6,g=[f[0]];let E=v;for(let n=1;n<f.length;n++){let t=f[n-1];const s=f[n];let a=Math.hypot(s[0]-t[0],s[1]-t[1]);for(;a>=E;){const u=E/a;t=t.map((b,M)=>b+(s[M]-b)*u),g.push(t),a-=E,E=v}E-=a}g.push(f[f.length-1]);const D=g.length,U=z.name==="The Oculus Loop"?1.2:3.5,B=(n,t)=>g.map((s,a)=>{const u=Math.min(Math.ceil(2.5*t),a,D-1-a);let b=0,M=0;for(let F=-u;F<=u;F++){const q=Math.exp(-F*F/(2*t*t));b+=g[a+F][n]*q,M+=q}return b/M}),_=B(0,U),J=B(1,U),x=g.map((n,t)=>Math.min(...g.slice(Math.max(0,t-10),t+11).map(s=>s[3]))),Z=x.map((n,t)=>{const s=x.slice(Math.max(0,t-10),t+11);return s.reduce((a,u)=>a+u,0)/s.length}),h=B(2,2).map(n=>n>.5?1:0),C=(n,t,s)=>{for(let a=0;a<D;){let u=a;for(;u<D&&h[u]===h[a];)u++;h[a]===n&&u-a<t&&a>0&&u<D&&h.fill(s,a,u),a=u}};return C(0,4,1),C(1,9,0),g.map((n,t)=>{let s=0;for(;s<4&&t-s>=0&&t+s<D&&h[t-s]&&h[t+s];)s++;return[_[t],J[t],h[t]?Math.min(1,.25+s*.25):0,Z[t]]})}const Ze=z=>_e(re[z],z);function Ie(z){const{THREE:R,load:f,view:v,text:g,content:E,len:D}=z;E.innerHTML=["Hudson River Greenway","High Line","The Oculus Loop","Brooklyn Bridge Park Path","Prospect Park Loop","Central Park Reservoir"].map(e=>`<p class="route-name">${e}</p>`).join("")+'<p class="eat">I keep a map of where I eat. 36 places so far.</p>';const U=[...E.querySelectorAll(".route-name")],B=E.querySelector(".eat"),_=He.filter(e=>e.px).map(e=>({...e,far:Math.hypot((e.lat-40.778)*111,(e.lon+73.968)*84)})).sort((e,r)=>e.far-r.far);let J,x,Z,h,C,n,t,s,a,u,b=[],M,F,q=[],ce=0;const S=e=>new R.Vector3(...e),ne=(e,r,o=Be)=>{const i=new R.ShaderMaterial({vertexShader:$e,fragmentShader:e,uniforms:r,...o}),l=new R.Mesh(new R.PlaneGeometry(2,2),i);return l.frustumCulled=!1,q.push(l),l},ie=(e,r)=>{const o=Ve({map:e.tex,alpha:!0,side:R.DoubleSide});o.depthTest=!1;const i=Re(1,1,o);return i.renderOrder=r,q.push(i),i},le=(e,r,o,i,l)=>{e.position.set(r+i/2,o+l/2,0),e.scale.set(i,-l,1)};function Pe(){C=Te(v),n=ne(Ae,{uView:{value:new R.Vector2},uCam:{value:new R.Vector3}},{depthTest:!1,depthWrite:!1}),n.renderOrder=0,t=ie(x.carpet,1),t.material.uniforms.uFeather.value.set(0,0,.12,0);const e={map:{value:x.sky.tex},uDepth:{value:x.depth.tex},uView:{value:new R.Vector2}};for(const r of["uCam","uR","uU","uF","uPR","uPU","uPF"])e[r]={value:new R.Vector3};for(const r of["uDrift","uRise","uZoom","uEdge","uWipe","uCloud"])e[r]={value:0};s=ne(je,e),s.renderOrder=2,J=ee.map(r=>Ze(r[0])),b=ee.map(()=>ge(900,{width:2.6,halo:.5})),M=ge(120,{width:3.2}),F=qe(48),b.forEach(r=>{r.mesh.renderOrder=3,C.scene.add(r.mesh)}),M.mesh.renderOrder=3,F.mesh.renderOrder=4,u=We(x.near,6),a=ie(x.cloud,12),C.scene.add(M.mesh,F.mesh,n,t,s,...u.meshes,a)}function ze(e,r){ce=e;const o=A(e,0,D),i=v.w,l=v.h,I=Ce(v),V=Oe(o,v);o>3.3&&h.set(V,{drift:e});const ue=o<1.55;n.visible=t.visible=ue;const Q=I?l/w.h*w.f:Math.max(i/w.w,l/w.h)*w.f;if(ue){n.material.uniforms.uView.value.set(i,l),n.material.uniforms.uCam.value.set(Q,I?i*.5+(w.cx-1677)*Q/w.f:w.cx/w.w*i,w.cy*Q/w.f-Math.max(0,w.h*Q/w.f-l)*.4);const c=Le(o,v,x.carpet.w/x.carpet.h);le(t,c.x,c.y,c.w,c.h)}u.set(4+o,v);const N=k(o,.7,1.62),pe=Fe(-.52,1.55,N)*l;a.visible=N>0&&N<1;{const c=1+.3*N,p=Math.max(i*1.12,l*1.5)*c,m=Math.max(l*.95,p*.42);le(a,i/2-p*(.5+.035*(N-.5)),pe-m/2,p,m)}const W=we(V),L=we({head:O.head,pitch:O.pitch}),be=k(o,3.35,3.6),te=o>.7&&V.pitch>-58;s.visible=te;const me=.05*Y.soft(k(o,1.2,3.5)),fe=1-Y.out(k(o,.75,2.2)),he=46*fe,de=1+.07*fe,d=s.material.uniforms;d.uView.value.set(i,l),d.uCam.value.set(V.f,V.cx,V.cy),d.uR.value.copy(S(W.right)),d.uU.value.copy(S(W.up)),d.uF.value.copy(S(W.fwd)),d.uPR.value.copy(S(L.right)),d.uPU.value.copy(S(L.up)),d.uPF.value.copy(S(L.fwd)),d.uDrift.value=me,d.uRise.value=he,d.uZoom.value=de,d.uEdge.value=be,d.uWipe.value=o<1.55?pe:l*3,d.uCloud.value=9*(o-2);const oe=(c,p)=>c[0]*p[0]+c[1]*p[1]+c[2]*p[2],ve=c=>{if(!c)return null;const[p,m,y,T]=c,X=(1+me*T)*de,H=j[0]+(p-j[0])*X,G=j[1]+(m-he*T-j[1])*X,K=(H-O.w/2)/O.f,P=(O.ph/2-G)/O.f,$=[0,1,2].map(ae=>L.right[ae]*K+L.up[ae]*P+L.fwd[ae]),se=oe($,W.fwd);return se>.1?[V.cx+V.f*oe($,W.right)/se,V.cy-V.f*oe($,W.up)/se,y,m]:null},xe=1-Y.soft(k(o,3.7,4.05));ee.forEach(([c,p,m,y],T)=>{const X=Y.soft(k(o,p,m)),H=J[T].map(ve);b[T].set(H,X,te?xe:0);const G=H[Math.floor((H.length-1)*(I&&c===1?.12:y))];if(G){const P=U[T],$=P.offsetWidth;P.style.left=A(G[0]-$/2,16,i-$-16).toFixed(1)+"px",P.style.top=A(G[1]-(c===1?46:c===6?-18:42),60,l-40).toFixed(1)+"px"}let K=1;I&&(K=A(H.filter(P=>P&&P[2]>.5&&P[0]>0&&P[0]<i&&P[1]>60&&P[1]<l).length/8)),U[T].style.filter=K<1?`opacity(${K.toFixed(3)})`:""});const ye=[];_.forEach((c,p)=>{const m=k(o,2.45+.62*p/_.length,2.6+.62*p/_.length);if(m<=0||!te)return;const y=ve(c.px);y&&ye.push([y[0],y[1],(I?3.1:3.9)*(1+1.1*Math.sin(Math.PI*m)*(1-m*.4)),m*xe*(.55+.45*y[2])])}),F.set(ye);const Me=re[0].ll.concat([re[0].ll[0]]);if(o>3.6){const c=Ue(V);M.set(Me.map(([m,y])=>c(m,y,2)),Y.soft(k(o,3.98,4.5)),1);const p=c(40.7874,-73.9628,2);if(p){const m=U[5],y=m.offsetWidth;m.style.left=A(p[0]-y/2,16,i-y-16).toFixed(1)+"px",m.style.top=A(p[1]-20,60,l-40).toFixed(1)+"px"}}else M.mesh.visible=!1}return{z:9,lead:0,tail:-1e-4,group(){Z=ke(f,v,["park","parkB","geo0","geo0c"]);const e=(i,l)=>f.tex(i,l);x={sky:e("img/over/sky.webp",{aniso:8}),depth:e("img/over/sky-depth.webp",{mips:!1}),carpet:e("img/over/carpet.webp"),cloud:e("img/over/cloud.webp",{alpha:!0})};const r=Se(f),o=Object.values(x);return x.near=r,[...Object.values(Z),...o,...Object.values(r)]},ready(){return h=De(v,Z),Pe(),ee.forEach(([,e],r)=>g.cue(U[r],e+.05,Ce(v)?4.05:3.45,{fade:.1,y:8})),g.cue(U[5],4.18,4.78,{fade:.12,y:8}),g.cue(B,2.5,3.5,{fade:.16}),Promise.all([z.compile(h.scene,h.camera),z.compile(C.scene,C.camera)])},resize(){C?.resize()},frame:ze,draw(e){ce>3.3&&h.draw(e),C.draw(e)},free(){h?.dispose();for(const e of q)e.geometry.dispose(),e.material.dispose();b.forEach(e=>e.dispose()),u?.dispose(),M?.dispose(),F?.dispose(),C?.scene.clear(),q=[],b=[],h=C=null}}}export{Ie as default};
+  vec2 s = vec2(px.x - uCam.y, uCam.z - px.y) / uCam.x;
+  s = vec2(s.x * uRoll.x + s.y * uRoll.y, -s.x * uRoll.y + s.y * uRoll.x);
+  vec3 d = uR * s.x + uU * s.y + uF;
+  // the ground below this pixel, seen from where the photo was taken; the sky has no distance
+  vec3 v = d.z < -1e-4 ? uPos + d * (uPos.z / -d.z) - vec3(0., 0., uPh) : d;
+  float z = dot(v, uPF);
+  vec2 q = vec2(dot(v, uPR), dot(v, uPU)) / max(z, 1e-3) * ${e.f};
+  q = vec2(q.x * uPRoll.x - q.y * uPRoll.y, q.x * uPRoll.y + q.y * uPRoll.x);
+  vec2 uv = vec2(${e.cx}. + q.x, ${e.cy}. - q.y) / uSize;
+  // the park's outline in the photo's pixels: it stays a moment longer than the houses round it
+  vec2 m = uv * uSize;
+  float inPark = smoothstep(-25., 25., min(min(side(m, vec2(280., 537.), vec2(842., 526.)), side(m, vec2(842., 526.), vec2(1267., 651.))),
+    min(side(m, vec2(1267., 651.), vec2(2560., 1084.)), side(m, vec2(425., 2002.), vec2(280., 537.)))));
+  vec2 e = step(vec2(-1e-4), uv) * step(vec2(-1e-4), 1. - uv);
+  float a = mix(uHouses, uPark, inPark) * e.x * e.y * step(0., z);
+  // far off, the ground sinks into the haze of that day, and above it is the photo's own even sky
+  vec3 n = normalize(d);
+  float h = smoothstep(-.085, -.012, n.z);
+  h *= h;
+  vec3 air = mix(vec3(.50, .58, .64), vec3(.60, .71, .75), smoothstep(-.012, .06, n.z));
+  gl_FragColor = vec4(texture2D(map, vec2(uv.x, 1. - uv.y)).rgb * a + air * h * (1. - a), a + h * (1. - a));
+}`;function ae(w){const{load:V,view:n,len:j}=w;let b,k,v,m,y,U,l=null,q=0,S=!1;const t={};function B(u){const d=n.w,f=n.h,p=n.aspect<.8,c=X(n,P.north,p?1080:1280,p?1001:850,1),r=d/c.w,i=J(I,n),s=x.soft(u),g=e.h/Math.sin(-e.pitch*o),O=e.h/Math.tan(-e.pitch*o),H=[Math.sin(e.head*o)*O,Math.cos(e.head*o)*O],E=[(i.lon-e.lon)*R*Math.cos(e.lat*o),(i.lat-e.lat)*R],C=h(e.pitch,-90,x.io(u)),F=h(e.head,K,s),T=Math.exp(h(Math.log(g),Math.log(i.h),s)),D=T*Math.cos(C*o),_=T*Math.sin(-C*o),G=h(H[0],E[0],s)-Math.sin(F*o)*D,W=h(H[1],E[1],s)-Math.cos(F*o)*D;return{s:{...i,lat:e.lat+W/R,lon:e.lon+G/(R*Math.cos(e.lat*o)),h:_,head:F,pitch:C,f:Math.exp(h(Math.log(e.f*r),Math.log(i.f),s)),cx:h((e.cx-c.x)*r,d/2,s),cy:h((e.cy-c.y)*r,f/2,s)},e:G,n:W,roll:e.roll*(1-x.io(u))*o}}function L(u,d){const f=A(u/j),p=f>Z?1:0;l===null||w.calm||d.time-q>.4?l=p:l=A(l+Math.sign(p-l)*Math.min(Math.abs(p-l),d.dt/ee)),q=d.time,S=l!==p;const c=B(A((f-z)/(1-z))),r=c.s;v.set(r,{drift:0,warm:1-x.soft(M(f,.12,.8))});const i=$(r),s=$(e);t.uView.value.set(n.w,n.h),t.uCam.value.set(r.f,r.cx,r.cy),t.uPos.value.set(c.e,c.n,r.h),t.uR.value.fromArray(i.right),t.uU.value.fromArray(i.up),t.uF.value.fromArray(i.fwd),t.uPR.value.fromArray(s.right),t.uPU.value.fromArray(s.up),t.uPF.value.fromArray(s.fwd),t.uRoll.value.set(Math.cos(c.roll),Math.sin(c.roll));const g=1-M(f,z,z+.06);t.uHouses.value=(1-x.soft(M(l,0,.65)))*g,t.uPark.value=(1-x.soft(M(l,.35,1)))*g}return{z:9,lead:0,tail:-1e-4,group(){return b=V.tex(n.phone?P.north.url.replace(".webp","-p.webp"):P.north.url,{aniso:8}),k=N(V,n,["park","parkB","geo0","geo0c","geo1"]),[b,...Object.values(k)]},ready(){v=Q(n,k),Object.assign(t,{map:{value:b.tex},uView:{value:new a.Vector2},uSize:{value:new a.Vector2(P.north.w,P.north.h)},uRoll:{value:new a.Vector2},uPRoll:{value:new a.Vector2(Math.cos(e.roll*o),Math.sin(e.roll*o))},uHouses:{value:1},uPark:{value:1},uPh:{value:e.h}});for(const u of["uCam","uPos","uR","uU","uF","uPR","uPU","uPF"])t[u]={value:new a.Vector3};return m=new a.Mesh(new a.PlaneGeometry(2,2),new a.ShaderMaterial({vertexShader:te,fragmentShader:oe,uniforms:t,transparent:!0,depthTest:!1,depthWrite:!1,blending:a.CustomBlending,blendSrc:a.OneFactor,blendDst:a.OneMinusSrcAlphaFactor})),m.frustumCulled=!1,y=new a.Scene,U=new a.OrthographicCamera(-1,1,1,-1,0,1),y.add(m),Promise.all([w.compile(v.scene,v.camera),w.compile(y,U)])},frame:L,get idle(){return S},draw(u){v.draw(u),u.render(y,U)},free(){v?.dispose(),m&&(m.geometry.dispose(),m.material.dispose(),y.clear()),v=m=null,l=null,S=!1}}}export{ae as default};
